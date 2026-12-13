@@ -1,0 +1,15 @@
+# Sample files and real data never go into the repository (the invented fixtures below testdata/ are the exception);
+# the official pages and files are only linked, see NOTICE
+/.gdv/
+*.gdv
+*.GDV
+/coverage.out
+# Exception: small, self-generated fixtures under testdata/ may be committed (the pre-commit hook checks size and content)
+!testdata/**/*.gdv
+!**/testdata/**/*.gdv
+!testdata/*.gdv
+!**/testdata/*.gdv
+# Tool output
+/bin/
+.DS_Store
+/.claude/worktrees/

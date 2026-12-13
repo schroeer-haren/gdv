@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2018,SC2019 # tr with A-Z under LC_ALL=C
+# Checks the index before every commit: formatting (gofumpt via golangci-lint) and the block against GDV data.
+# Test: scripts/test/hooks_test.sh
+# shellcheck disable=SC2016 # the awk conditions of has_checksum are meant to stay unexpanded
+set -euo pipefail
+export LC_ALL=C
+
+SIZE_MAX=1048576
+ELEMENTS_MAX=50
+wz="${GDV_TOOLS:-$HOME/.local/gdv-tools}"
+failed=0
+cr="$(printf '\r')"
+report() { echo "pre-commit: $*" >&2; failed=1; }
+
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/gdv-precommit.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
+sha256_of() { shasum -a 256 "$1" | cut -d' ' -f1; }
+# The checksums of the known official files: column 2 of the manifest next to this hook.
+sources="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/scripts/sources.tsv"
+# The rows of kind third-party are test files of other projects, those of kind insurer-doc documents of insurers: each is reported as
+# what it is, never as the official description. A third-party file may lie below testdata/third_party/<source>/ only as a reviewed copy
+# (see third_party_allowed); an insurer document never.
+has_checksum() { # has_checksum <hash> <awk condition on the kind $4>
+  [ -f "$sources" ] && awk -F'\t' -v h="$1" '$1 !~ /^#/ && ('"$2"') && $2 == h { found = 1 } END { exit !found }' "$sources"
+}
+is_known_checksum() { has_checksum "$1" '$4 != "third-party" && $4 != "insurer-doc"'; }
+is_third_party_checksum() { has_checksum "$1" '$4 == "third-party"'; }
+is_insurer_checksum() { has_checksum "$1" '$4 == "insurer-doc"'; }
+# in_index_or_tree <path>: the staged version of a file, else the one in the working tree
+in_index_or_tree() { git cat-file blob ":$1" 2>/dev/null || { [ -f "$1" ] && cat "$1"; }; }
+# third_party_allowed <path> <hash>: a file of the manifest below testdata/third_party/<source>/ is a reviewed copy only if a LICENSE
+# lies beside it and the SOURCE beside it names its hash on a line "SHA-256:" (the worst files of the class are never named there).
+# Prints the reason if not.
+third_party_allowed() {
+  local path="$1" hash="$2" dir
+  case "$path" in testdata/third_party/*/*) ;; *) echo "is a third-party file of scripts/sources.tsv (link only; a reviewed copy goes below testdata/third_party/<source>/)"; return 1 ;; esac
+  case "${path#testdata/third_party/}" in */*/*) echo "lies too deep below testdata/third_party/<source>/"; return 1 ;; esac
+  dir="$(dirname "$path")"
+  in_index_or_tree "$dir/LICENSE" >/dev/null 2>&1 || { echo "has no LICENSE beside it ($dir/LICENSE)"; return 1; }
+  in_index_or_tree "$dir/SOURCE" 2>/dev/null | grep -a -q "SHA-256:[[:space:]]*$hash" || { echo "is not named by the SOURCE beside it (a line \"SHA-256:\" with its hash)"; return 1; }
+}
+
+# looks_official <file>: markers and checksum of the official description.
+looks_official() {
+  grep -a -q -i -E 'referenz[[:space:]]*=[[:space:]]*["'"'"']B''N-' "$1" && return 0
+  grep -a -q VU-Verm"ittler" "$1" && grep -a -q VUVerm"ittler" "$1" && return 0
+  grep -a -q "VIP-PAGE GE""NERATOR" "$1" && return 0
+  [ "$(grep -a -o -i -E '<(feldreferenz|feld|eintrag|satzart)[ >]' "$1" | wc -l)" -gt "$ELEMENTS_MAX" ] && return 0
+  is_known_checksum "$(sha256_of "$1")"
+}
+# is_hidden <file>: zip or gzip magic anywhere (no path is allowed today), or UTF-16 text (byte order mark, or about half
+# of the bytes NUL).
+is_hidden() {
+  grep -a -q "$(printf 'PK\003\004')" "$1" && return 0
+  grep -a -q "$(printf '\037\213')" "$1" && return 0
+  local bom nuls size
+  bom="$(head -c 2 "$1" | od -An -tx1 | tr -d ' \n')"
+  [ "$bom" = fffe ] || [ "$bom" = feff ] && return 0
+  size="$(wc -c <"$1")"; nuls="$(tr -cd '\000' <"$1" | wc -c)"
+  [ "$size" -ge 8 ] && [ $((nuls * 4)) -ge "$size" ]
+}
+
+changed=()
+while IFS= read -r -d '' d; do changed+=("$d"); done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+[ "${#changed[@]}" -gt 0 ] || exit 0
+
+gofiles=()
+for d in "${changed[@]}"; do
+  # 1. GDV files only as test data
+  lower="$(printf '%s' "$d" | tr 'A-Z' 'a-z')"
+  case "$lower" in
+    *.gdv) case "/$d" in */testdata/*) ;; *) report "$d: GDV files belong in the repo only under testdata/." ;; esac ;;
+  esac
+  # 2. Size of the staged version
+  size="$(git cat-file -s ":$d" 2>/dev/null || echo 0)"
+  if [ "$size" -gt "$SIZE_MAX" ]; then
+    report "$d: $size bytes, larger than 1 MB (no data or binaries in the repo)."
+    continue
+  fi
+  # 3. The official description, recognised by what only its files have (not by the root element, so that invented
+  # fixtures with root service pass): the identifiers of every element (attribute referenz, value starting with B, N and
+  # a hyphen, any quotes and blanks), the info block (name and technical name together), the generator mark of the HTML
+  # pages, the SHA-256 of a file of scripts/sources.tsv (of the blob and of the working-tree file: .gitattributes turns
+  # CRLF into LF in the blob), or more than 50 element starts of the kinds the official XML has (real pieces have 224 to
+  # 3,254, fixtures at most 4). Archives and UTF-16 text hide all of this and are refused. Files over 1 MB are refused
+  # above. Markers are written split here so that this script does not hold them whole.
+  git cat-file blob ":$d" >"$tmp/blob" 2>/dev/null || continue
+  if looks_official "$tmp/blob" || { [ -f "$d" ] && looks_official "$d"; }; then
+    report "$d: looks like the official GDV description (the official files are linked, never committed; see NOTICE)."
+  fi
+  for h in "$(sha256_of "$tmp/blob")" "$( [ -f "$d" ] && sha256_of "$d" || true)"; do
+    [ -n "$h" ] || continue
+    if is_third_party_checksum "$h"; then
+      if why="$(third_party_allowed "$d" "$h")"; then :; else report "$d: $why."; fi
+    fi
+    if is_insurer_checksum "$h"; then report "$d: is a document of an insurer listed in scripts/sources.tsv (link only, never commit)."; fi
+  done
+  if is_hidden "$tmp/blob"; then
+    report "$d: an archive or UTF-16 text; nothing of that kind belongs in the repo (the official description could hide in it)."
+  fi
+  # 4. Git conflict markers at the line start (a conflicted document was once committed); written as a range so this file holds none
+  if grep -a -q -E "^(<{7}|>{7})([[:blank:]]|${cr}?\$)" "$tmp/blob"; then
+    report "$d: contains a git conflict marker at the line start - resolve the conflict first."
+  fi
+  case "$d" in *.go) gofiles+=("$d") ;; esac
+done
+
+# 5. Formatting: gofumpt/goimports from the configuration, changed files only
+if [ "${#gofiles[@]}" -gt 0 ]; then
+  lint=""
+  if [ -x "$wz/bin/golangci-lint" ]; then lint="$wz/bin/golangci-lint"
+  elif command -v golangci-lint >/dev/null 2>&1; then lint="$(command -v golangci-lint)"; fi
+  if [ -z "$lint" ]; then
+    report "golangci-lint is missing - run ./dev.sh install first."
+  else
+    if ! out="$("$lint" fmt --diff "${gofiles[@]}" 2>"$tmp/error")"; then
+      report "formatting failed: $(cat "$tmp/error")"
+    elif [ -n "$out" ]; then
+      report "Go files not formatted (./dev.sh fmt):"
+      echo "$out" | head -n 40 >&2
+    fi
+  fi
+fi
+
+[ "$failed" = 0 ] || { echo "pre-commit: commit aborted." >&2; exit 1; }
+exit 0

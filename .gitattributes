@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# GDV files: bytes and line endings must be preserved
+*.gdv -text
+**/testdata/**/*.gdv binary

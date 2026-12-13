@@ -1,0 +1,21 @@
+garbage.gdv
+
+  Source:    https://github.com/vendis/opengdv/blob/b414487ce98ac9d22403e16a6403f5ab1b278911/tests/data/garbage.gdv
+  Project:   opengdv (Ruby), https://github.com/vendis/opengdv
+  Author:    David Lutterkort (the only commit that touches the file: bcbf22337a, 2010-09-19)
+  License:   MIT, "Copyright (c) 2010 David Lutterkort" (README of the project at that commit; the text is in LICENSE next to this file)
+  SHA-256:   188404e35c7cd7f5edafa35bda4072ce305b164acb741f669496135fb35580c4 (40 bytes, one line, no line ending)
+  Fetched:   2026-12-11 and 2026-12-12 (scripts/sources.tsv, kind third-party, target extern/opengdv/garbage.gdv)
+
+Why it may be committed:
+  - License: MIT, the license of this repository too; the notice of LICENSE stays with the file.
+  - Not authored by the GDV: the content is not a GDV record at all.
+  - Clearly invented: it is a German sentence that says it is nonsense and no GDV file. No name, address, number or date.
+  - Personal data: checked 2026-12-12 against the public name lists of the cache (scripts/names-sources.tsv): 0 hits of
+    7 words in surnames.txt and places.txt.
+
+What it is for: a line that is no record (type "Völl"), read without a layout and written back byte for byte
+(TestThirdPartyCommittedFilesAreReadWrittenBackAndLeftWithoutLayout).
+
+The other test files of gdv.xport, opengdv and gdv_splitter were not committed (no license of their own, origin
+unknown, copies of the GDV sample files, or person records); they are fetched by ./dev.sh catalog and read from the cache.

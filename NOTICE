@@ -1,0 +1,26 @@
+gdv - a Go library for the GDV file format
+Copyright (c) the authors of gdv, MIT License (see LICENSE).
+
+The GDV description
+-------------------
+The description of the records and fields in catalog/data_*.go is derived from the
+public pages of the Gesamtverband der Deutschen Versicherungswirtschaft e. V. (GDV)
+on https://www.gdv-online.de/ (the "VU-Vermittler" portfolio data of the releases
+2005, 2007, 2009, 2013, 2015, 2018 and 2023 and the commission statements of 2005).
+Every layout names the page it was derived from (catalog.Layout.Source); the index
+pages are listed in README.md. Where the pages were wrong or incomplete, a comment at
+the place says what was corrected and on which public evidence (docs/edge-cases.md).
+
+The rights in the texts of the GDV stay with the GDV. The MIT license of this project
+covers our code and our invented test data only. It grants nothing about the
+description of the GDV.
+
+This project is not affiliated with and not endorsed by the GDV. "GDV" is the name of
+the format and of its publisher and is used here to say what the library reads.
+
+Other projects
+--------------
+The tests are compared with the test files of gdv.xport (Apache-2.0, oboehm),
+opengdv (MIT, David Lutterkort) and gdv_splitter; nothing of them is copied. One
+file of opengdv is committed with its license: testdata/third_party/opengdv/.
+Dependencies: golang.org/x/text (BSD-3-Clause).

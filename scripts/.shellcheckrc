@@ -1,0 +1,2 @@
+# Follow sourced files (source= hints in the scripts)
+external-sources=true

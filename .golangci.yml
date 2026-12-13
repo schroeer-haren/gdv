@@ -1,0 +1,104 @@
+# golangci-lint v2: base set `standard` (errcheck, govet, ineffassign, staticcheck, unused) plus the linters below.
+# Version: scripts/tools.env. Call: ./dev.sh lint (formatting: ./dev.sh fmt).
+version: "2"
+
+run:
+  timeout: 10m
+  tests: true
+
+linters:
+  default: standard
+  enable:
+    - errorlint # compare errors with errors.Is/As, %w instead of %v
+    - revive # style and documentation duty for exported identifiers (see rules)
+    - gocritic
+    - gosec
+    - misspell # US English spelling in comments and messages
+    - unconvert
+    - unparam
+    - dupl
+    - gocyclo
+    - gocognit
+    - nolintlint # //nolint only with linter name and explanation
+    - exhaustive # switches over enumerations must be complete
+    - thelper
+    - tparallel
+  settings:
+    revive:
+      rules:
+        - name: package-comments
+        - name: exported
+          arguments:
+            - checkPrivateReceivers
+            - sayRepetitiveInsteadOfStutters
+        - name: error-return
+        - name: error-naming
+        - name: error-strings
+        - name: if-return
+        - name: increment-decrement
+        - name: var-declaration
+        - name: range
+        - name: receiver-naming
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: unused-parameter
+        - name: unreachable-code
+        - name: redefines-builtin-id
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - hugeParam # records are large values; pointers only where needed
+    gosec:
+      excludes:
+        - G115 # integer conversions are needed everywhere when cutting fixed record widths and are checked there
+    gocyclo:
+      min-complexity: 15
+    gocognit:
+      min-complexity: 20
+    dupl:
+      threshold: 120
+    misspell:
+      locale: US
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
+    exhaustive:
+      default-signifies-exhaustive: true
+  exclusions:
+    generated: lax
+    rules:
+      # the code of the description (internal/gdvgen) is data: long lists of similar literals, words of the GDV
+      - path: ^catalog/data_.*\.go$
+        linters:
+          - dupl
+          - misspell
+      # tests may be longer, more repetitive and may access files
+      - path: _test\.go
+        linters:
+          - dupl
+          - gocognit
+          - gocyclo
+          - gosec
+          - unparam
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+        clothe-returns: true
+    goimports:
+      local-prefixes:
+        - github.com/schroeer-haren/gdv
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

@@ -1,0 +1,4 @@
+# Manifest of the public name lists (columns as in sources.tsv: url, sha256 of the snapshot of 2026-12-12, target below the data folder, kind, license note).
+# The files are made by scripts/names.sh from the queries named in the license column, not downloaded as they are; the sources change over time, so a different hash is reported, not an error.
+https://de.wiktionary.org/wiki/Kategorie:Nachname_(Deutsch)	0ad62de16c892da65f0c625bfa19cbf99de089902961654b60c78274f17bea53	extern/names/surnames.txt	names	de.wiktionary.org, category "Nachname (Deutsch)", texts CC BY-SA (MediaWiki API: list=categorymembers, namespace 0): public list for the check of invented words; never commit
+https://www.wikidata.org/wiki/Q262166	2e73f7233b11bfde8bec806e03e0cafc35e5b8b1d7694c78ec1067518c0d8ebc	extern/names/places.txt	names	Wikidata, German labels of the municipalities of Germany, CC0 (SPARQL query of scripts/names.sh): public list for the check of invented words; never commit

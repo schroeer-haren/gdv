@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Conventional Commits: <type>(<scope>): <description>, description starting in lower case, no period, first line at most 72 characters.
+# Test: scripts/test/hooks_test.sh
+set -euo pipefail
+export LC_ALL=C # otherwise ranges like [A-Z] also cover lower case, depending on the locale
+
+file="${1:?path of the commit message missing}"
+first=""
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in '#'*) continue ;; esac
+  first="$line"
+  break
+done <"$file"
+
+# Merge, revert and fixup commits made by git itself are left alone
+case "$first" in 'Merge '* | 'Revert "'* | 'fixup! '* | 'squash! '*) exit 0 ;; esac
+
+fail() {
+  {
+    echo "Commit message rejected: $1"
+    echo "  Expected: <type>(<scope>): <description in the imperative, lower case, no period>"
+    echo "  Types: feat fix test refactor docs chore build ci perf style; scope optional; footer: Refs #<issue>"
+    echo "  Example: fix(catalog): reject overlapping fields"
+    echo "  First line was: \"${first}\""
+  } >&2
+  exit 1
+}
+
+pattern='^(feat|fix|test|refactor|docs|chore|build|ci|perf|style)(\([a-z0-9._/-]+\))?!?: .+$'
+[[ "$first" =~ $pattern ]] || fail "format <type>(<scope>): <description> is missing"
+[ "${#first}" -le 72 ] || fail "first line has ${#first} characters (at most 72)"
+description="${first#*: }"
+case "$description" in [A-Z]*) fail "description starts with a capital letter" ;; esac
+case "$description" in *.) fail "description ends with a period" ;; esac
+case "$description" in ' '*) fail "description starts with a blank" ;; esac
+exit 0

@@ -1,0 +1,11 @@
+# Minimum coverage per package in percent (`./dev.sh cover`, part of `check`).
+# Format: <pattern> <percent>. The pattern is the import path without the module name ("." = root package), with * as wildcard.
+# The first matching line applies; "*" at the end is the default for all other packages.
+# Packages without statements (documentation only) are not rated.
+cmd/* 70
+internal/cmd/* 70
+. 95
+catalog 95
+portfolio 95
+internal/* 95
+* 90

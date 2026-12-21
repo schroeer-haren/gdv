@@ -93,6 +93,9 @@ func TestRealAmountsWithoutStatedDecimalsAreMarked(t *testing.T) {
 			}
 		}
 	}
+	// no page states these, but the comparison with their repetition in 0221 does: whole currency units
+	// (docs/edge-cases.md, "Motor deductibles")
+	wholeUnits := map[string]bool{"0220.052./1@128": true, "0220.052./1@151": true, "0220.053./1@116": true}
 	marked, whole := 0, 0
 	for year, o := range releases {
 		for pi, p := range o.desc.Parts {
@@ -115,6 +118,11 @@ func TestRealAmountsWithoutStatedDecimalsAreMarked(t *testing.T) {
 					statedPlace[fmt.Sprintf("%s|%d|%d", partID(p.RecordType, p.Line, p.Subtype, p.Number), at, f.Len)]
 				where := fmt.Sprintf("release %s %s at %d %q", year, partID(p.RecordType, p.Line, p.Subtype, p.Number), at, f.Name)
 				switch {
+				case wholeUnits[fmt.Sprintf("%s@%d", partID(p.RecordType, p.Line, p.Subtype, p.Number), at)]:
+					if cf.DecimalsUnstated || cf.Decimals != 0 {
+						t.Errorf("%s: a motor deductible of whole currency units must have 0 decimals", where)
+					}
+					whole++
 				case cf.DecimalsUnstated && evidence:
 					t.Errorf("%s: marked DecimalsUnstated, but another page states decimals for the field", where)
 				case cf.DecimalsUnstated && !amountLike(f.Name):

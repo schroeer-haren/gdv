@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The deductibles of comprehensive and partial cover (0220.052 positions 128 and 151, 0220.053 position 116) are read as whole currency units in every release, so `Value.Decimal` and `Value.Magnitude` no longer return `ErrDecimalsUnstated` for them. No page states this scale; the evidence is the comparison with the repetition in 0221 in deliveries of one group of insurers (see `docs/edge-cases.md`, "Motor deductibles").
+
 ## [1.0.0] - 2026-12-13
 
 First public release. From here on the exported API does not break within `v1` (the file format of `Catalog.Save` is not part of that promise).

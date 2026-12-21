@@ -259,8 +259,8 @@ func TestSupplementDecimalsEvidenceRemovedFailsAsS8(t *testing.T) {
 // The table of S8 is checked row by row: each row needs its own evidence.
 func TestSupplementDecimalRowsEachNeedTheirEvidence(t *testing.T) {
 	rules := s8Rules()
-	if len(rules) != 72 {
-		t.Fatalf("S8 has %d rows, want 72 (32 gaps: 28 fields without a statement and 4 that refer to one; 3 rows that confirm what a page states; 1 for a dispute of the page of 2013; 21 for what the pages of 2005 state; 15 for what 2005 states and 2007 to 2023 do not)", len(rules))
+	if len(rules) != 75 {
+		t.Fatalf("S8 has %d rows, want 75 (3 motor deductibles read as whole units; 32 gaps: 28 fields without a statement and 4 that refer to one; 3 rows that confirm what a page states; 1 for a dispute of the page of 2013; 21 for what the pages of 2005 state; 15 for what 2005 states and 2007 to 2023 do not)", len(rules))
 	}
 	for _, r := range rules {
 		changes := map[string]func(f *Field){
@@ -518,10 +518,10 @@ func TestSupplementDecimalRowOfOtherReleasesDoesNotApply(t *testing.T) {
 func TestSupplementDecimalRowsAreScopedToTheReleasesThatHaveTheField(t *testing.T) {
 	var reserves, kfv []decimalRule
 	for _, r := range s8Rules() {
-		switch {
-		case r.evidence.name == "Anteil an den Bewertungsreserven":
+		switch r.evidence.name {
+		case "Anteil an den Bewertungsreserven":
 			reserves = append(reserves, r)
-		case r.recordType == "0220" && r.line == "052":
+		case "KFV-Deckungsart":
 			kfv = append(kfv, r)
 		}
 	}
@@ -560,7 +560,7 @@ func TestSupplementDecimalRowsAreScopedToTheReleasesThatHaveTheField(t *testing.
 func TestSupplementDecimalConfirmationOfNoDecimalsKeepsThePagesReading(t *testing.T) {
 	var rule decimalRule
 	for _, r := range s8Rules() {
-		if r.recordType == "0220" && r.line == "052" {
+		if r.evidence.name == "KFV-Deckungsart" {
 			rule = r
 		}
 	}
@@ -947,7 +947,7 @@ func TestAmountRowsMarkAmountsWithoutAnyStatement(t *testing.T) {
 			seen[k] = true
 		}
 	}
-	if n != 48 {
-		t.Errorf("%d amount rows, want 48", n)
+	if n != 45 {
+		t.Errorf("%d amount rows, want 45", n)
 	}
 }

@@ -66,6 +66,9 @@ const (
 	SignInvalid Rule = "SignInvalid"
 	// KeyUnknown is a filled field with a value table whose key is not in it.
 	KeyUnknown Rule = "KeyUnknown"
+	// KeyZero is a field with a value table that holds only zeros, which the
+	// table does not list: mostly "not stated", so it is kept apart from KeyUnknown.
+	KeyZero Rule = "KeyZero"
 )
 
 // severities is the severity of every rule: the highest it gets. A finding on a
@@ -82,5 +85,5 @@ var severities = map[Rule]Severity{
 	TrailerCountMismatch: Error, FileEmpty: Warning, CatalogUnusable: Error,
 	NumberInvalid: Error, NumberLeftAligned: Warning, NumberBlank: Info, NumberBlankPadded: Warning,
 	DateInvalid: Error, DateBlank: Info, DateBlankPadded: Warning,
-	SignInvalid: Warning, KeyUnknown: Warning,
+	SignInvalid: Warning, KeyUnknown: Warning, KeyZero: Info,
 }

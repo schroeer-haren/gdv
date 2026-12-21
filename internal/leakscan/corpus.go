@@ -17,7 +17,7 @@ var Vocabulary = strings.Fields(`error warning info summary files findings error
 	RecordUnknown VersionUnknown RecordTypeInvalid MissingHeader MissingTrailer PolicyNumberEmpty ContractAmbiguous
 	TransactionUnclosed TransactionTrailerWithoutHead HeaderPartWithoutHeader InsurerMismatch TypeUndescribed
 	TrailerCountMismatch NumberInvalid NumberLeftAligned NumberBlank NumberBlankPadded DateInvalid DateBlank
-	DateBlankPadded SignInvalid KeyUnknown`)
+	DateBlankPadded SignInvalid KeyUnknown KeyZero`)
 
 // Need reads a file of the cache or of the repository: a visible skip without it, a failure with GDV_REQUIRE=1.
 func Need(tb testing.TB, path string) []byte {

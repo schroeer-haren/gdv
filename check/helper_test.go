@@ -77,7 +77,7 @@ func toyCatalog(t *testing.T) *catalog.Catalog {
 		return catalog.TableData{Name: name, Entries: entries}
 	}
 	c, err := catalog.New(catalog.Data{
-		Tables: []catalog.TableData{signs, keys, table("perils", "B", "E", "F", "G", "H"), table("diseases", "01", "02", "03"), table("branches", "1234", "1235"), table("empty"), table("blank", "")},
+		Tables: []catalog.TableData{signs, keys, table("perils", "B", "E", "F", "G", "H"), table("diseases", "01", "02", "03"), table("branches", "1234", "1235"), table("empty"), table("blank", ""), table("noyes", "0", "1")},
 		Layouts: []catalog.LayoutData{
 			{RecordType: "0001", Part: "1", PartPos: 256, Fields: []catalog.Field{{Name: "Satzart", Pos: 1, Len: 4, Kind: catalog.Numeric}}},
 			{RecordType: "9999", Part: "1", PartPos: catalog.NoPartNumber, Fields: []catalog.Field{{Name: "Anzahl", Pos: 5, Len: 10, Kind: catalog.Numeric}}},
@@ -97,6 +97,7 @@ func toyCatalog(t *testing.T) *catalog.Catalog {
 				{Name: "Wagnisart", Pos: 150, Len: 6, Table: "branches"},
 				{Name: "Leer", Pos: 160, Len: 4, Table: "empty"},
 				{Name: "Nurleer", Pos: 170, Len: 4, Table: "blank"},
+				{Name: "Janein", Pos: 180, Len: 1, Table: "noyes"},
 			}},
 		},
 	})

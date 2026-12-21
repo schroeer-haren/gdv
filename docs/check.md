@@ -43,6 +43,7 @@ other reader accepts. Severities are ordered `Info < Warning < Error`.
 | `DateBlankPadded` (some parts blank) | Warning | seen in files |
 | `SignInvalid`: the amount reads, the sign byte is not "+", "-" or blank | Warning | one source, no file with the case |
 | `KeyUnknown`: a filled field with a value table, key not in it | Warning | the tables are those of the newest release; keys of old releases miss |
+| `KeyZero`: a field with a value table that holds only zeros (blanks around them aside) which the table does not list | Info | mostly "not stated"; as warnings they buried the findings that matter. A zero that the table lists is no finding; a field of several keys is `KeyZero` if every unlisted key is zeros |
 | `FileEmpty` | Warning | nothing was delivered, or the transfer was cut before the first byte |
 | `CatalogUnusable` | Error | the check was asked to use a description that cannot be used; nothing was checked |
 

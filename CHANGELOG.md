@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `check`: the rule `KeyZero` (info) for a field with a value table that holds only zeros which the table does not list. These findings were `KeyUnknown` warnings before; `gdvcheck` shows them with `-info` only.
+- An example of reading a record of the sublines 041 and 029 with the layout of its main line (`Record.Candidates`, `Record.As`).
 
 ### Changed
 

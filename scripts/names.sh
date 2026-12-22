@@ -44,13 +44,15 @@ names_fetch() {
       tail -n +2 >"$dir/places.txt.part" && mv "$dir/places.txt.part" "$dir/places.txt" || return 1
   fi
   if [ ! -f "$dir/surnames.txt" ]; then
-    : >"$dir/surnames.txt.part"
+    # an aborted download goes on where it stopped: the token of the next page lies beside the part file
     token=""
+    if [ -s "$dir/surnames.txt.part" ] && [ -s "$dir/surnames.txt.token" ]; then token="$(cat "$dir/surnames.txt.token")"
+    else : >"$dir/surnames.txt.part"; fi
     while :; do
       url="$NAMES_WIKTIONARY"
       [ -z "$token" ] || url="$url&cmcontinue=$token"
       tries=0
-      until page="$(curl -fsS --proto =https -A "$ua" --url "$url" </dev/null)"; do # the API answers 429 when asked too fast
+      until page="$(curl -fsS --proto =https --retry 3 -A "$ua" --url "$url" </dev/null)"; do # 429 when asked too fast; --retry waits as long as Retry-After says
         tries=$((tries + 1))
         [ "$tries" -lt 6 ] || return 1
         sleep $((tries * 10))
@@ -58,9 +60,10 @@ names_fetch() {
       printf '%s' "$page" | names_titles >>"$dir/surnames.txt.part"
       token="$(printf '%s' "$page" | names_continue)"
       [ -n "$token" ] || break
+      printf '%s' "$token" >"$dir/surnames.txt.token"
       sleep 5
     done
-    sort -u "$dir/surnames.txt.part" >"$dir/surnames.txt" && rm -f "$dir/surnames.txt.part"
+    sort -u "$dir/surnames.txt.part" >"$dir/surnames.txt" && rm -f "$dir/surnames.txt.part" "$dir/surnames.txt.token"
   fi
   names_verify "$data" "$(dirname "${BASH_SOURCE[0]}")/names-sources.tsv" || true
 }

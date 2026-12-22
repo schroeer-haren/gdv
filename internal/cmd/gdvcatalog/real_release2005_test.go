@@ -525,7 +525,7 @@ func TestRealRelease2005VersionsAgreeWithTheDirectoryExceptOneDamagedRow(t *test
 // handbook2005 is the text of a PDF of the package of the handbook and the appendices of 2005.
 func handbook2005(t *testing.T, member string) string {
 	t.Helper()
-	path := cached(t, "official/bestand_rel2005_satzbeschreib.zip")
+	path := cached(t, "rel2005_satzbeschreib.zip")
 	if _, err := exec.LookPath("pdftotext"); err != nil {
 		if os.Getenv("GDV_REQUIRE") == "1" {
 			t.Fatalf("pdftotext is missing (poppler) and GDV_REQUIRE=1: %v", err)

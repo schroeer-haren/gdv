@@ -18,6 +18,9 @@ equal titles "Aab
 Müller" "$(printf '%s' "$answer" | names_titles)"
 equal continue "page|4245|99" "$(printf '%s' "$answer" | names_continue)"
 equal no-continue "" "$(printf '%s' '{"batchcomplete":""}' | names_continue)"
+# dev.sh runs with set -e and pipefail: no token on the last page must not count as a failure and end the download
+last_page() ( set -o pipefail; printf '%s' '{"batchcomplete":""}' | names_continue )
+succeeds last-page last_page
 
 mkdir -p "$tmp/data/extern/names"
 printf 'a\n' >"$tmp/data/extern/names/surnames.txt"

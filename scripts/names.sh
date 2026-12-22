@@ -16,7 +16,8 @@ NAMES_QUERY='SELECT DISTINCT ?l WHERE { ?i wdt:P31/wdt:P279* wd:Q262166; rdfs:la
 names_titles() { grep -o '"title":"[^"\\]*"' | sed 's/^"title":"//; s/"$//'; }
 
 # names_continue: the cmcontinue token of a MediaWiki answer on stdin, empty if there is no next page.
-names_continue() { grep -o '"cmcontinue":"[^"]*"' | head -n 1 | sed 's/^"cmcontinue":"//; s/"$//'; }
+# grep finds nothing on the last page; that is no error (dev.sh runs with set -e and pipefail).
+names_continue() { { grep -o '"cmcontinue":"[^"]*"' || true; } | head -n 1 | sed 's/^"cmcontinue":"//; s/"$//'; }
 
 # names_sha256 <file>
 names_sha256() { shasum -a 256 "$1" | cut -d' ' -f1; }

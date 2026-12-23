@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
 ### Added
 
 - `check`: the rule `KeyZero` (info) for a field with a value table that holds only zeros which the table does not list. These findings were `KeyUnknown` warnings before; `gdvcheck` shows them with `-info` only.

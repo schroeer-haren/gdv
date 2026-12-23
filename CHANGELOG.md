@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `check`: the rule `KeyZero` (info) for a field with a value table that holds only zeros which the table does not list. These findings were `KeyUnknown` warnings before; `gdvcheck` shows them with `-info` only.
+- An example of reading a record of the sublines 041 and 029 with the layout of its main line (`Record.Candidates`, `Record.As`).
+
+### Changed
+
+- The deductibles of comprehensive and partial cover (0220.052 positions 128 and 151, 0220.053 position 116) are read as whole currency units in every release, so `Value.Decimal` and `Value.Magnitude` no longer return `ErrDecimalsUnstated` for them. No page states this scale; the evidence is the comparison with the repetition in 0221 in deliveries of one group of insurers (see `docs/edge-cases.md`, "Motor deductibles").
+
+### Fixed
+
+- `./dev.sh names` ends on the last page of the surname list instead of stopping there without a message, and an aborted download goes on where it stopped.
+- The tests that compare with the official files find them under the names of `scripts/sources.tsv`, so `./dev.sh check` is green with a fresh cache.
+
 ## [1.0.0] - 2026-12-13
 
 First public release. From here on the exported API does not break within `v1` (the file format of `Catalog.Save` is not part of that promise).

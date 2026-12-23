@@ -25,7 +25,7 @@ func sample(t *testing.T, name string) []*gdv.Record {
 	if dir == "" {
 		dir = filepath.Join(os.Getenv("HOME"), ".cache", "gdv")
 	}
-	path := filepath.Join(dir, "source", "official", name)
+	path := filepath.Join(dir, "source", name)
 	in, err := os.Open(path)
 	if err != nil {
 		if os.Getenv("GDV_REQUIRE") == "1" {
@@ -45,7 +45,7 @@ func sample(t *testing.T, name string) []*gdv.Record {
 }
 
 func TestPortfolioSampleFileIsOnePackageOfFourteenContracts(t *testing.T) {
-	in := sample(t, "musterdatei_bestand_musterdatei_041222.txt")
+	in := sample(t, "musterdatei_041222.txt")
 	var ps []*portfolio.Package
 	for p, err := range portfolio.Packages(seqOf(in)) {
 		if err != nil {
@@ -77,7 +77,7 @@ func TestPortfolioSampleFileIsOnePackageOfFourteenContracts(t *testing.T) {
 }
 
 func TestApplicationSampleFileIsOnePackageOfFourTransactions(t *testing.T) {
-	in := sample(t, "musterdatei_antrag_kfz_musterdatei_kfzantrag.txt")
+	in := sample(t, "musterdatei_kfzantrag.txt")
 	var got []*portfolio.Package
 	for p, err := range portfolio.Packages(seqOf(in)) {
 		if err != nil {

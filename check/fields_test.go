@@ -84,6 +84,10 @@ func TestFieldRulesOfNumbersDatesSignsAndKeys(t *testing.T) {
 		{"a numeric key of blanks is no key", map[int]string{72: "  "}, []check.Finding{fieldFinding(check.NumberBlank, check.Info, fieldNumKey)}},
 		{"a numeric key with a blank in front is the key with a zero", map[int]string{72: " 7"}, []check.Finding{fieldFinding(check.NumberBlankPadded, check.Warning, fieldNumKey)}},
 		{"a numeric key that is not listed", map[int]string{72: "99"}, []check.Finding{fieldFinding(check.KeyUnknown, check.Warning, fieldNumKey)}},
+		{"a key of zeros that the table does not list", map[int]string{70: "00"}, []check.Finding{fieldFinding(check.KeyZero, check.Info, fieldKey)}},
+		{"a zero with a blank behind it", map[int]string{70: "0 "}, []check.Finding{fieldFinding(check.KeyZero, check.Info, fieldKey)}},
+		{"a number of zeros is no value, so no key is asked", map[int]string{72: "00"}, nil},
+		{"a zero that the table lists is a key like any other", map[int]string{180: "0"}, nil},
 		{"a sign that is no key is reported once, as a sign", map[int]string{58: "x", 50: "00000001"}, []check.Finding{fieldFinding(check.SignInvalid, check.Warning, fieldAmount)}},
 		{
 			"two findings in the order of the positions",
@@ -170,6 +174,9 @@ func TestKeyRulesOfAFieldThatHoldsSeveralKeys(t *testing.T) {
 	unknown := func(f catalog.Field) []check.Finding {
 		return []check.Finding{fieldFinding(check.KeyUnknown, check.Warning, f)}
 	}
+	zero := func(f catalog.Field) []check.Finding {
+		return []check.Finding{fieldFinding(check.KeyZero, check.Info, f)}
+	}
 	for _, row := range []struct {
 		name string
 		at   map[int]string
@@ -183,6 +190,10 @@ func TestKeyRulesOfAFieldThatHoldsSeveralKeys(t *testing.T) {
 		{"keys of two bytes, one listed", map[int]string{130: "02    "}, nil},
 		{"keys of two bytes, the second unknown", map[int]string{130: "0109  "}, unknown(fieldDiseases)},
 		{"a blank field is no key", map[int]string{130: "      "}, nil},
+		{"only zeros where keys are expected", map[int]string{130: "000000"}, zero(fieldDiseases)},
+		{"listed keys and zeros", map[int]string{130: "0100  "}, zero(fieldDiseases)},
+		{"a zero among keys of one byte", map[int]string{120: "B0E       "}, zero(fieldPerils)},
+		{"an unknown key after zeros is still unknown", map[int]string{130: "000009"}, unknown(fieldDiseases)},
 		{"every key is longer than the field: not checked", map[int]string{140: "999"}, nil},
 		{"longer than the keys but no whole number of them: one key as before, listed", map[int]string{150: "1234  "}, nil},
 		{"a table without any key lists nothing: the content is no listed key", map[int]string{160: "AB  "}, unknown(fieldEmpty)},

@@ -18,6 +18,9 @@ equal titles "Aab
 Müller" "$(printf '%s' "$answer" | names_titles)"
 equal continue "page|4245|99" "$(printf '%s' "$answer" | names_continue)"
 equal no-continue "" "$(printf '%s' '{"batchcomplete":""}' | names_continue)"
+# dev.sh runs with set -e and pipefail: no token on the last page must not count as a failure and end the download
+last_page() ( set -o pipefail; printf '%s' '{"batchcomplete":""}' | names_continue )
+succeeds last-page last_page
 
 mkdir -p "$tmp/data/extern/names"
 printf 'a\n' >"$tmp/data/extern/names/surnames.txt"
@@ -37,6 +40,26 @@ contains verify-missing "$(names_verify "$tmp/data" "$manifest" || true)" "MISSI
 GDV_SOURCES="$here/../names-sources.tsv" succeeds committed-shape catalog_check_manifest
 equal committed-kinds "names" "$(grep -v '^#' "$here/../names-sources.tsv" | cut -f4 | sort -u)"
 equal committed-targets "extern/names/places.txt extern/names/surnames.txt" "$(grep -v '^#' "$here/../names-sources.tsv" | cut -f3 | sort | tr '\n' ' ' | sed 's/ $//')"
+# an aborted download goes on with the next page: nothing is fetched twice, nothing is lost
+resume() (
+  curl() {
+    printf '%s\n' "${!#}" >>"$tmp/urls"
+    case "${!#}" in
+      *cmcontinue=two) [ -e "$tmp/up" ] && printf '%s' '{"query":[{"title":"Zwei"}]}' ;;
+      *) printf '%s' '{"continue":{"cmcontinue":"two"},"query":[{"title":"Eins"}]}' ;;
+    esac
+  }
+  sleep() { :; }
+  names_fetch "$tmp/resume" 2>/dev/null
+)
+mkdir -p "$tmp/resume/extern/names" && printf 'x\n' >"$tmp/resume/extern/names/places.txt"
+fails resume-aborted resume
+: >"$tmp/up" && : >"$tmp/urls"
+succeeds resume-goes-on resume
+equal resume-names "Eins
+Zwei" "$(cat "$tmp/resume/extern/names/surnames.txt")"
+equal resume-one-request 1 "$(wc -l <"$tmp/urls" | tr -d ' ')"
+if [ -e "$tmp/resume/extern/names/surnames.txt.token" ]; then fail "the token stays behind"; else ok; fi
 # offline: nothing is downloaded, nothing is made
 out="$(GDV_OFFLINE=1 names_fetch "$tmp/none" 2>&1)"
 contains offline "$out" "nothing is downloaded"

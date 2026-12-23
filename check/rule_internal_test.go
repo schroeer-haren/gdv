@@ -22,7 +22,7 @@ var wantSeverity = map[Rule]Severity{
 	TrailerCountMismatch: Error, FileEmpty: Warning,
 	NumberInvalid: Error, NumberLeftAligned: Warning, NumberBlank: Info, NumberBlankPadded: Warning,
 	DateInvalid: Error, DateBlank: Info, DateBlankPadded: Warning,
-	SignInvalid: Warning, KeyUnknown: Warning, CatalogUnusable: Error,
+	SignInvalid: Warning, KeyUnknown: Warning, KeyZero: Info, CatalogUnusable: Error,
 }
 
 func TestEverySeverityOfTheTableIsTheOneTheDocumentNames(t *testing.T) {

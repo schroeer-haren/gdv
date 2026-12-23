@@ -3,6 +3,7 @@
 package gdv_test
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 
@@ -49,4 +50,44 @@ func ExampleRecord_As() {
 	// Output:
 	// layout chosen: false candidates: 2
 	// part 3 field Group: ABCD <nil>
+}
+
+// Records of the sublines 041 (private liability) and 029 (other health
+// insurance) get no layout, because no page of the description describes them.
+// The layouts of the main line (040, 020) are offered as candidates. A caller
+// who accepts that reading takes a single candidate with As; the catalog never
+// makes this choice itself.
+func ExampleRecord_As_subline() {
+	line := []byte(strings.Repeat(" ", catalog.RecordLen))
+	copy(line, "0210")
+	copy(line[10:], "041")
+	copy(line[43:], "01022024") // "Beginn" of the layout of 040
+
+	for rec, err := range gdv.NewReader(bytes.NewReader(line)).Records() {
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		candidates := rec.Candidates()
+		fmt.Println("layout chosen:", rec.Layout() != nil, "offered by the main line:", rec.Choice().Origin == catalog.OriginMainLine)
+		if len(candidates) == 0 {
+			return
+		}
+		// without a header the versions of the layout are all candidates, the newest first
+		as, err := rec.As(candidates[0])
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		v, err := as.Field("Beginn")
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		start, err := v.Date()
+		fmt.Println("layout of line", as.Layout().LineOfBusiness(), "Beginn:", start.Day, start.Month, start.Year, err)
+	}
+	// Output:
+	// layout chosen: false offered by the main line: true
+	// layout of line 040 Beginn: 1 2 2024 <nil>
 }

@@ -931,8 +931,12 @@ func (r *splitRule) key() string {
 //     of 2009, 2013 and 2023, which state "(3,2 Stellen)"; for 0220.010.9/8
 //     at 80 the page of 2007 itself states "(3,2 Stellen)" for its sibling
 //     "Jahresrentenänderungs-Prozentsatz" at 133.
+//   - Z: the three motor deductibles of 0220 (0220.052 at 128 and 151, 0220.053
+//     at 116) state no decimals either, but 0221 repeats the amounts with stated
+//     decimals, and deliveries agree when the 0220 value is read as whole
+//     currency units (docs/edge-cases.md, "Motor deductibles").
 //
-// The rows of the last group record what a page states: the pages must state
+// The rows of group V record what a page states: the pages must state
 // the decimals, and the row fails when they stop saying so. 0220.020.3/1 and
 // 0210.020/1 "Prozentsatz Vorsorgezuschlag" both state "(2,1 Stellen)", so
 // they have 1 decimal (docs/edge-cases.md).
@@ -969,6 +973,13 @@ func decimalRules() []decimalRule {
 	statedIn2005 := func(recordType, line, subtype string, pos, length int, name string, decimals int, remark string) decimalRule {
 		r := at(recordType, line, subtype, "1", pos, length, name, remark)
 		r.decimals, r.confirms, r.scope = decimals, true, only2005
+		return r
+	}
+	// Z: no page states decimals for these motor deductibles of 0220; they are whole currency units
+	// (docs/edge-cases.md, "Motor deductibles"). The row fails when a page starts to state decimals.
+	wholeUnits := func(line string, pos int, name string) decimalRule {
+		r := at("0220", line, "", "1", pos, 10, name)
+		r.decimals, r.confirms = 0, true
 		return r
 	}
 	const afterCommission = "s. Erläuterung für Abschlussprovision"
@@ -1030,10 +1041,7 @@ func decimalRules() []decimalRule {
 		amount(at("0220", "055", "", "1", 154, 3, "Beitragssatz")),
 		amount(at("0220", "051", "", "1", 107, 3, "KH-Beitragssätze")),
 		amount(at("0220", "051", "", "1", 170, 10, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für KH")),
-		amount(at("0220", "053", "", "1", 116, 10, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko")),
 		amount(at("0220", "052", "", "1", 80, 3, "KFV-Beitragssatz")),
-		amount(at("0220", "052", "", "1", 128, 10, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Vollkasko")),
-		amount(at("0220", "052", "", "1", 151, 10, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko im Rahmen der Vollkasko")),
 		amount(at("0220", "059", "", "1", 67, 4, "Gepäckversicherungssumme in Tausend Währungseinheiten")),
 		amount(at("0220", "054", "", "1", 69, 4, "Tod (Risiko 1)")),
 		amount(at("0220", "054", "", "1", 73, 4, "Invalidität (Risiko 1)")),
@@ -1122,6 +1130,10 @@ func decimalRules() []decimalRule {
 		// coverage type: a whole number, and so it stays
 		noDecimals,
 		disputed,
+		// Z
+		wholeUnits("052", 128, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Vollkasko"),
+		wholeUnits("052", 151, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko im Rahmen der Vollkasko"),
+		wholeUnits("053", 116, "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko"),
 	}
 }
 

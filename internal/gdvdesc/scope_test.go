@@ -94,7 +94,7 @@ func TestSupplementRowsCoverTheReleasesTheyAreWrittenFor(t *testing.T) {
 			"S6 heading Nicht einzeln definierte Sparten", "S6 heading Technische Versicherungen", "S6 heading Transport",
 			"S6 named Kfz-Baustein",
 			"S7/0220.051/1", "S7/0221.051/1", "S12/0001./1",
-			"S8/0210.020./1@160", "S8/0211.000./1@49", "S8/0211.000./1@63", "S8/0211.000./1@77",
+			"S8/0210.020./1@160", "S8/0211.000./1@49", "S8/0211.000./1@63", "S8/0211.000./1@77", "S8/0220.052./1@128", "S8/0220.052./1@151", "S8/0220.053./1@116",
 			"S8/0221.010.7/8@106", "S8/0221.010.7/8@120", "S8/0221.010.7/8@134",
 			"S8/0410../1@87", "S8/0410../1@117", "S8/0410../1@147",
 		},

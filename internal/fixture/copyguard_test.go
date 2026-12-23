@@ -178,7 +178,9 @@ func TestRealFixturesCopyNothingFromTheOfficialAndThirdPartyFiles(t *testing.T) 
 		t.Skipf("only %d foreign files in the cache (./dev.sh catalog): nothing to compare with", len(files))
 	}
 	foreign := foreignValues(c, files)
-	if len(foreign) < 1000 {
+	// The files of scripts/sources.tsv give 602 values. A higher bound can only be met with files a cache
+	// happens to hold besides them.
+	if len(foreign) < 500 {
 		t.Fatalf("only %d foreign values: the comparison would prove nothing", len(foreign))
 	}
 	var primary map[valueClass]int

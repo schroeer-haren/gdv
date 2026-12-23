@@ -36,10 +36,10 @@ func layouts0220_053() []LayoutData {
 				{Name: "Gültige AKB", Pos: 106, Len: 4, Kind: Numeric},                                    // 106-109 number, no decimals
 				{Name: "Provision", Pos: 110, Len: 4, Kind: Numeric, Decimals: 2},                         // 110-113 number, 2 decimals
 				{Name: "Typklasse für KFT", Pos: 114, Len: 2},                                             // 114-115 text
-				// Supplement S8 at position 116 (release 2007, 2009, 2013, 2015, 2018, 2023): the page states no decimal places and no other page states them for this field; DecimalsUnstated. Evidence: docs/edge-cases.md, "Official description (supplements)".
-				{Name: "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko", Pos: 116, Len: 10, Kind: Numeric, DecimalsUnstated: true}, // 116-125 number, decimal places not stated
-				{Name: "Kennzeichen für abweichende Provision", Pos: 126, Len: 1, Table: "0052/1/18"},                                                     // 126 text, values in table 0052/1/18
-				{Name: "Tarifbeitrag 100 % für Kraftfahrt-Fahrzeugteil in Währungseinheiten", Pos: 127, Len: 8, Kind: Numeric, Decimals: 1},               // 127-134 number, 1 decimals
+				// Supplement S8 at position 116 (release 2007, 2009, 2013, 2015, 2018, 2023): no page states decimals; read as whole currency units, evidence: docs/edge-cases.md, "Motor deductibles".
+				{Name: "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko", Pos: 116, Len: 10, Kind: Numeric},           // 116-125 number, whole currency units
+				{Name: "Kennzeichen für abweichende Provision", Pos: 126, Len: 1, Table: "0052/1/18"},                                       // 126 text, values in table 0052/1/18
+				{Name: "Tarifbeitrag 100 % für Kraftfahrt-Fahrzeugteil in Währungseinheiten", Pos: 127, Len: 8, Kind: Numeric, Decimals: 1}, // 127-134 number, 1 decimals
 				{Name: "Referenznummer", Pos: 135, Len: 7},                                    // 135-141 text
 				{Name: "Tarif", Pos: 142, Len: 10},                                            // 142-151 text
 				{Name: "Lfd. Nummer", Pos: 152, Len: 4},                                       // 152-155 text
@@ -101,10 +101,10 @@ func layouts0220_053() []LayoutData {
 				{Name: "Gültige AKB", Pos: 106, Len: 4, Kind: Numeric},                                    // 106-109 number, no decimals
 				{Name: "Provision", Pos: 110, Len: 4, Kind: Numeric, Decimals: 2},                         // 110-113 number, 2 decimals
 				{Name: "Typklasse für KFT", Pos: 114, Len: 2},                                             // 114-115 text
-				// Supplement S8 at position 116 (release 2005): the page states no decimal places and no other page states them for this field; DecimalsUnstated. Evidence: docs/edge-cases.md, "Official description (supplements)".
-				{Name: "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko", Pos: 116, Len: 10, Kind: Numeric, DecimalsUnstated: true}, // 116-125 number, decimal places not stated
-				{Name: "Kennzeichen für abweichende Provision", Pos: 126, Len: 1, Table: "0052/1/18"},                                                     // 126 text, values in table 0052/1/18
-				{Name: "Tarifbeitrag 100 % für Kraftfahrt-Fahrzeugteil in Währungseinheiten", Pos: 127, Len: 8, Kind: Numeric, Decimals: 1},               // 127-134 number, 1 decimals
+				// Supplement S8 at position 116 (release 2005): no page states decimals; read as whole currency units, evidence: docs/edge-cases.md, "Motor deductibles".
+				{Name: "Frei vereinbarte Selbstbeteiligung in Währungseinheiten für Teilkasko", Pos: 116, Len: 10, Kind: Numeric},           // 116-125 number, whole currency units
+				{Name: "Kennzeichen für abweichende Provision", Pos: 126, Len: 1, Table: "0052/1/18"},                                       // 126 text, values in table 0052/1/18
+				{Name: "Tarifbeitrag 100 % für Kraftfahrt-Fahrzeugteil in Währungseinheiten", Pos: 127, Len: 8, Kind: Numeric, Decimals: 1}, // 127-134 number, 1 decimals
 				{Name: "Referenznummer", Pos: 135, Len: 7},                                    // 135-141 text
 				{Name: "Tarif", Pos: 142, Len: 10},                                            // 142-151 text
 				{Name: "Lfd. Nummer", Pos: 152, Len: 4},                                       // 152-155 text

@@ -65,33 +65,53 @@ func fieldRules(l *catalog.Layout, f catalog.Field, v gdv.Value, isSign bool) []
 		}
 	case catalog.Alphanumeric:
 	}
-	if f.Table != "" && !isSign && !v.IsEmpty() && keyUnknown(l, f, v) {
-		out = append(out, KeyUnknown)
+	if f.Table != "" && !isSign && !v.IsEmpty() {
+		if rule := keyRule(l, f, v); rule != "" {
+			out = append(out, rule)
+		}
 	}
 	return out
 }
 
-// keyUnknown reports whether the content of a field with a value table holds a key the table does not list.
-// The description writes some fields as a series of keys of one width ("10 x 1 Stelle", "15 x 2 Stellen"):
-// when the keys of the table all have one width and the field is a whole number of them, each key is
-// checked, and a blank one is none. A field that no key can fill, because every key is longer, is not
-// checked: the table is not a table of its values. Anything else is one key.
-func keyUnknown(l *catalog.Layout, f catalog.Field, v gdv.Value) bool {
+// keyRule classifies the content of a field with a value table. A key that the table does not list is KeyUnknown,
+// or KeyZero when it holds only zeros, which insurers write for "not stated"; a zero that the table lists is a key
+// like any other. The description writes some fields as a series of keys of one width ("10 x 1 Stelle", "15 x 2
+// Stellen"): when the keys of the table all have one width and the field is a whole number of them, each key is
+// checked, and a blank one is none; the field is KeyZero only if every unlisted key is zeros. A field that no key can
+// fill, because every key is longer, is not checked: the table is not a table of its values. Anything else is one key.
+func keyRule(l *catalog.Layout, f catalog.Field, v gdv.Value) Rule {
 	shortest, longest := l.KeyLengths(f)
 	switch {
 	case longest > f.Len:
-		return false
+		return ""
 	case longest > 0 && shortest == longest && f.Kind == catalog.Alphanumeric && f.Len > longest && f.Len%longest == 0:
+		var rule Rule
 		raw := v.Raw()
 		for i := 0; i < len(raw); i += longest {
 			key := raw[i : i+longest]
-			if len(bytes.Trim(key, " ")) != 0 && !l.HasKey(f, string(key)) {
-				return true
+			if len(bytes.Trim(key, " ")) == 0 || l.HasKey(f, string(key)) {
+				continue
 			}
+			if !onlyZeros(key) {
+				return KeyUnknown
+			}
+			rule = KeyZero
 		}
-		return false
+		return rule
 	}
-	return !v.KeyListed()
+	switch {
+	case v.KeyListed():
+		return ""
+	case onlyZeros(v.Raw()):
+		return KeyZero
+	}
+	return KeyUnknown
+}
+
+// onlyZeros reports whether b, apart from blanks around it, holds zeros and nothing else.
+func onlyZeros(b []byte) bool {
+	digits := bytes.Trim(b, " ")
+	return len(digits) > 0 && len(bytes.Trim(digits, "0")) == 0
 }
 
 // numberRule classifies the form of a number. A number of more than 18 digits is valid (the motor sums have 27
